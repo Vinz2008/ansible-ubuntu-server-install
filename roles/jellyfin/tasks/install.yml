@@ -1,44 +1,33 @@
 - name: Install apt-transport-https and gpg
   ansible.builtin.apt:
     name:
-      - apt-transport-https
-      - gnupg2  # required for Ansible's apt_key module
+      - ca-certificates
+      - python3-debian
+      - python3-lxml
     state: present
-  register: apt_result
-  retries: 3
-  until: apt_result is succeeded
+    update_cache: true
 
-- name: Import Jellyfin Team GPG key
-  ansible.builtin.apt_key:
-    url: https://repo.jellyfin.org/debian/jellyfin_team.gpg.key
+- name: Add Jellyfin APT repository
+  ansible.builtin.deb822_repository:
+    name: jellyfin
+    types: [deb]
+    uris: https://repo.jellyfin.org/ubuntu
+    suites: ["{{ ansible_distribution_release }}"]
+    components: [main]
+    architectures:
+      - "{{ {'x86_64': 'amd64', 'aarch64': 'arm64'}.get(ansible_architecture, ansible_architecture) }}"
+    signed_by: https://repo.jellyfin.org/jellyfin_team.gpg.key
     state: present
-  register: apt_key_result
-  retries: 3
-  until: apt_key_result is succeeded
-
-- name: Add Jellyfin repository
-  ansible.builtin.apt_repository:
-    repo: >
-      deb https://repo.jellyfin.org/{{ ansible_distribution | lower }}
-      {{ ansible_distribution_release }} main
-    state: present
+  register: jellyfin_repository
 
 - name: Install Jellyfin
   ansible.builtin.apt:
-    update_cache: true
-    name:
-      - jellyfin
-      # required for Ansible's xml module
-      - python{{ "3" if ansible_python.version.major == 3 }}-lxml
+    name: jellyfin
     state: present
-  register: apt_result
-  retries: 3
-  until: apt_result is succeeded
+    update_cache: true
 
-- name: Enable Jellyfin
-  ansible.builtin.systemd:
-    name: "{{ item }}"
+- name: Enable and start Jellyfin
+  ansible.builtin.systemd_service:
+    name: jellyfin
     state: started
     enabled: true
-  loop:
-    - jellyfin

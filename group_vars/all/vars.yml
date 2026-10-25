@@ -9,31 +9,13 @@ files_root: /share/files
 
 packages:
   - htop
-  - neofetch
+  - fastfetch
   - speedtest-cli
   - git
   - neovim
   - ncdu
   - rsync
   - syncthing
-
-services:
-  - portainer
-  - dashdot
-  - homarr
-  - jackett
-  - flaresolverr
-  - kavita
-  - radarr
-  - sonarr
-  - bazarr
-  - prowlarr
-  - transmission
-  - code-server
-  - ouroboros
-  - nextcloud
-
-# removed hakuneko because the docker container doesn't work for now
 
 keyboard_layout: fr
 
