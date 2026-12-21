@@ -667,6 +667,28 @@ services:
       - "KEY={{ beszel_nas_key}}"
       - "TOKEN={{ beszel_nas_token }}"
       - HUB_URL=http://192.168.1.3:8090
+
+  restic:
+    hostname: "{{ hostname }}"
+    profiles:
+      - backup
+    image: restic/restic:0.20.0
+    environment:
+      - RESTIC_REPOSITORY=s3:https://s3.eu-central-003.backblazeb2.com/bdln-backup/ansible-ubuntu
+      - "AWS_ACCESS_KEY_ID={{ backblaze_key_id }}"
+      - "AWS_SECRET_ACCESS_KEY={{ backblaze_secret_key }}"
+      - "HOSTNAME={{ hostname }}"
+      - RESTIC_PASSWORD_FILE=/config/password
+      - RESTIC_CACHE_DIR=/cache
+    volumes:
+      - "{{ share_root }}/pictures/Vincent:{{ share_root }}/pictures/Vincent:ro"
+      - "{{ share_root }}/files/vincent:{{ share_root }}/files/vincent:ro"
+      - "{{ share_root }}/gitea/git:{{ share_root }}/gitea/git:ro"
+      - "{{ home_folder }}/restic/config:/config:ro"
+      - restic_cache:/cache
+    command: backup --files-from /config/include.txt
+
+
   # TODO :add speedtest-tracker
   # TODO : add karakeep (or memos ? or linkwarden ?)
   # TODO : add mealie ? (or tandoor ? or another one for recipes ?)
@@ -680,6 +702,7 @@ volumes:
   netdatalib:
   netdatacache:
   immich-model-cache:
+  restic_cache:
 
 # networks:
 #   teemii-network:

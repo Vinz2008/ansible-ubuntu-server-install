@@ -89,6 +89,32 @@
     group: "{{ username }}"
     mode: "0644"
 
+- name: Create restic config dir
+  ansible.builtin.file:
+    path: "{{ home_folder }}/restic/config"
+    owner: "{{ username }}"
+    group: "{{ username }}"
+    state: directory
+    mode: '0755'
+
+- name: Copy the include.txt file for restic
+  ansible.builtin.template:
+    src: templates/include.txt
+    dest: "{{ home_folder }}/restic/config/include.txt"
+    owner: "{{ username }}"
+    group: "{{ username }}"
+    mode: "0755"
+
+- name: Deploy the restic password
+  ansible.builtin.copy:
+    content: "{{ vault_restic_password }}\n"
+    dest: "{{ home_folder }}/restic/config/password"
+    owner: root
+    group: root
+    mode: "0600"
+  become: true
+  no_log: true
+  diff: false
 
 # - name: Copy the cloudflare ddns config file
 #   ansible.builtin.template:

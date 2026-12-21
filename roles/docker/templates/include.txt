@@ -1,0 +1,3 @@
+{{ share_root }}/pictures/Vincent
+{{ share_root }}/files/vincent
+{{ share_root }}/gitea/git
